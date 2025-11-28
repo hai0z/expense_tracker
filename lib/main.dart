@@ -9,6 +9,8 @@ import 'presentation/blocs/category/category_bloc.dart';
 import 'presentation/blocs/theme/theme_bloc.dart';
 import 'presentation/blocs/transaction/transaction_bloc.dart';
 import 'presentation/blocs/wallet/wallet_bloc.dart';
+import 'presentation/blocs/recurring/recurring_bloc.dart';
+import 'presentation/blocs/savings/savings_bloc.dart';
 import 'presentation/pages/main/main_page.dart';
 import 'data/datasources/default_data.dart';
 import 'domain/repositories/category_repository.dart';
@@ -67,17 +69,23 @@ class ExpenseTrackerApp extends StatelessWidget {
         BlocProvider(create: (_) => getIt<WalletBloc>()),
         BlocProvider(create: (_) => getIt<BudgetBloc>()),
       ],
-      child: BlocBuilder<ThemeBloc, ThemeState>(
-        builder: (context, state) {
-          return MaterialApp(
-            title: 'Expense Tracker',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.lightTheme,
-            darkTheme: AppTheme.darkTheme,
-            themeMode: state.themeMode,
-            home: const MainPage(),
-          );
-        },
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => getIt<RecurringBloc>()),
+          BlocProvider(create: (_) => getIt<SavingsBloc>()),
+        ],
+        child: BlocBuilder<ThemeBloc, ThemeState>(
+          builder: (context, state) {
+            return MaterialApp(
+              title: 'Expense Tracker',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.lightTheme,
+              darkTheme: AppTheme.darkTheme,
+              themeMode: state.themeMode,
+              home: const MainPage(),
+            );
+          },
+        ),
       ),
     );
   }

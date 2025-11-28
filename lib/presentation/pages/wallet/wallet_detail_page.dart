@@ -316,8 +316,6 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
                     context.read<TransactionBloc>().add(
                       AddTransaction(transaction),
                     );
-                    context.read<WalletBloc>().add(LoadWallets());
-                    context.read<BudgetBloc>().add(LoadBudgets());
 
                     Navigator.pop(context);
                     _loadTransactions();
@@ -396,142 +394,150 @@ class _WalletDetailPageState extends State<WalletDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_wallet.name),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.edit_rounded),
-            onPressed: _showEditDialog,
-          ),
-        ],
-      ),
-      body: BlocBuilder<WalletBloc, WalletState>(
-        builder: (context, walletState) {
-          // Cập nhật wallet từ state
-          final updatedWallet = walletState.wallets.cast<Wallet?>().firstWhere(
-            (w) => w?.id == _wallet.id,
-            orElse: () => _wallet,
-          );
-          if (updatedWallet != null) {
-            _wallet = updatedWallet;
-          }
+    return BlocListener<TransactionBloc, TransactionState>(
+      listener: (context, state) {
+        // Khi transaction được thêm/xóa thành công, reload wallets
+        if (state.status == TransactionStatus.added) {
+          context.read<WalletBloc>().add(LoadWallets());
+          context.read<BudgetBloc>().add(LoadBudgets());
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(_wallet.name),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.edit_rounded),
+              onPressed: _showEditDialog,
+            ),
+          ],
+        ),
+        body: BlocBuilder<WalletBloc, WalletState>(
+          builder: (context, walletState) {
+            // Cập nhật wallet từ state
+            final updatedWallet = walletState.wallets
+                .cast<Wallet?>()
+                .firstWhere((w) => w?.id == _wallet.id, orElse: () => _wallet);
+            if (updatedWallet != null) {
+              _wallet = updatedWallet;
+            }
 
-          return BlocBuilder<TransactionBloc, TransactionState>(
-            builder: (context, transactionState) {
-              return BlocBuilder<CategoryBloc, CategoryState>(
-                builder: (context, categoryState) {
-                  return RefreshIndicator(
-                    onRefresh: () async {
-                      context.read<WalletBloc>().add(LoadWallets());
-                      _loadTransactions();
-                    },
-                    child: ListView(
-                      padding: const EdgeInsets.all(16),
-                      children: [
-                        _buildWalletCard(),
-                        const SizedBox(height: 16),
-                        _buildActionButtons(),
-                        const SizedBox(height: 24),
-                        Text(
-                          'Lịch sử giao dịch',
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w600),
-                        ),
-                        const SizedBox(height: 12),
-                        if (transactionState.status ==
-                            TransactionStatus.loading)
-                          const Padding(
-                            padding: EdgeInsets.all(32),
-                            child: LoadingIndicator(),
-                          )
-                        else if (transactionState.transactions.isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.all(32),
-                            child: Center(
+            return BlocBuilder<TransactionBloc, TransactionState>(
+              builder: (context, transactionState) {
+                return BlocBuilder<CategoryBloc, CategoryState>(
+                  builder: (context, categoryState) {
+                    return RefreshIndicator(
+                      onRefresh: () async {
+                        context.read<WalletBloc>().add(LoadWallets());
+                        _loadTransactions();
+                      },
+                      child: ListView(
+                        padding: const EdgeInsets.all(16),
+                        children: [
+                          _buildWalletCard(),
+                          const SizedBox(height: 16),
+                          _buildActionButtons(),
+                          const SizedBox(height: 24),
+                          Text(
+                            'Lịch sử giao dịch',
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          const SizedBox(height: 12),
+                          if (transactionState.status ==
+                              TransactionStatus.loading)
+                            const Padding(
+                              padding: EdgeInsets.all(32),
+                              child: LoadingIndicator(),
+                            )
+                          else if (transactionState.transactions.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.all(32),
+                              child: Center(
+                                child: Column(
+                                  children: [
+                                    Icon(
+                                      Icons.receipt_long_rounded,
+                                      size: 48,
+                                      color: AppColors.textLight,
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Text(
+                                      'Chưa có giao dịch',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            color: AppColors.textSecondary,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          else
+                            AppCard(
+                              margin: EdgeInsets.zero,
+                              padding: const EdgeInsets.symmetric(vertical: 8),
                               child: Column(
-                                children: [
-                                  Icon(
-                                    Icons.receipt_long_rounded,
-                                    size: 48,
-                                    color: AppColors.textLight,
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    'Chưa có giao dịch',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium
-                                        ?.copyWith(
-                                          color: AppColors.textSecondary,
+                                children: transactionState.transactions.map((
+                                  transaction,
+                                ) {
+                                  final category = categoryState.categories
+                                      .cast()
+                                      .firstWhere(
+                                        (c) => c.id == transaction.categoryId,
+                                        orElse: () => null,
+                                      );
+                                  return TransactionItem(
+                                    transaction: transaction,
+                                    category: category,
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => AddTransactionPage(
+                                            transaction: transaction,
+                                          ),
                                         ),
-                                  ),
-                                ],
+                                      ).then((_) {
+                                        context.read<WalletBloc>().add(
+                                          LoadWallets(),
+                                        );
+                                        _loadTransactions();
+                                      });
+                                    },
+                                    onEdit: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => AddTransactionPage(
+                                            transaction: transaction,
+                                          ),
+                                        ),
+                                      ).then((_) {
+                                        context.read<WalletBloc>().add(
+                                          LoadWallets(),
+                                        );
+                                        _loadTransactions();
+                                      });
+                                    },
+                                    onDelete: () =>
+                                        _showDeleteConfirmation(transaction),
+                                  );
+                                }).toList(),
                               ),
                             ),
-                          )
-                        else
-                          AppCard(
-                            margin: EdgeInsets.zero,
-                            padding: const EdgeInsets.symmetric(vertical: 8),
-                            child: Column(
-                              children: transactionState.transactions.map((
-                                transaction,
-                              ) {
-                                final category = categoryState.categories
-                                    .cast()
-                                    .firstWhere(
-                                      (c) => c.id == transaction.categoryId,
-                                      orElse: () => null,
-                                    );
-                                return TransactionItem(
-                                  transaction: transaction,
-                                  category: category,
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => AddTransactionPage(
-                                          transaction: transaction,
-                                        ),
-                                      ),
-                                    ).then((_) {
-                                      context.read<WalletBloc>().add(
-                                        LoadWallets(),
-                                      );
-                                      _loadTransactions();
-                                    });
-                                  },
-                                  onEdit: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => AddTransactionPage(
-                                          transaction: transaction,
-                                        ),
-                                      ),
-                                    ).then((_) {
-                                      context.read<WalletBloc>().add(
-                                        LoadWallets(),
-                                      );
-                                      _loadTransactions();
-                                    });
-                                  },
-                                  onDelete: () =>
-                                      _showDeleteConfirmation(transaction),
-                                );
-                              }).toList(),
-                            ),
-                          ),
-                        const SizedBox(height: 80),
-                      ],
-                    ),
-                  );
-                },
-              );
-            },
-          );
-        },
+                          const SizedBox(height: 80),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

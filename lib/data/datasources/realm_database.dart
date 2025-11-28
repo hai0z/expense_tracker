@@ -3,6 +3,8 @@ import '../models/transaction_model.dart';
 import '../models/category_model.dart';
 import '../models/wallet_model.dart';
 import '../models/budget_model.dart';
+import '../models/recurring_transaction_model.dart';
+import '../models/savings_goal_model.dart';
 
 class RealmDatabase {
   static RealmDatabase? _instance;
@@ -23,7 +25,9 @@ class RealmDatabase {
       CategoryModel.schema,
       WalletModel.schema,
       BudgetModel.schema,
-    ], schemaVersion: 2);
+      RecurringTransactionModel.schema,
+      SavingsGoalModel.schema,
+    ], schemaVersion: 3);
     _realm = Realm(config);
   }
 

@@ -9,8 +9,12 @@ import '../../blocs/category/category_bloc.dart';
 import '../../blocs/theme/theme_bloc.dart';
 import '../../blocs/transaction/transaction_bloc.dart';
 import '../../blocs/wallet/wallet_bloc.dart';
+import '../../blocs/recurring/recurring_bloc.dart';
+import '../../blocs/savings/savings_bloc.dart';
 import '../../widgets/common/app_card.dart';
 import '../wallet/wallet_page.dart';
+import '../recurring/recurring_page.dart';
+import '../savings/savings_page.dart';
 import 'category_management_page.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -73,6 +77,30 @@ class SettingsPage extends StatelessWidget {
                     MaterialPageRoute(
                       builder: (_) => const CategoryManagementPage(),
                     ),
+                  );
+                },
+              ),
+              _buildSettingItem(
+                context,
+                icon: Icons.repeat_rounded,
+                title: 'Giao dịch định kỳ',
+                subtitle: 'Quản lý giao dịch tự động lặp lại',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const RecurringPage()),
+                  );
+                },
+              ),
+              _buildSettingItem(
+                context,
+                icon: Icons.savings_rounded,
+                title: 'Mục tiêu tiết kiệm',
+                subtitle: 'Đặt và theo dõi mục tiêu tiết kiệm',
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SavingsPage()),
                   );
                 },
               ),
@@ -213,6 +241,8 @@ class SettingsPage extends StatelessWidget {
         context.read<WalletBloc>().add(LoadWallets());
         context.read<CategoryBloc>().add(LoadCategories());
         context.read<BudgetBloc>().add(LoadBudgets());
+        context.read<RecurringBloc>().add(LoadRecurringTransactions());
+        context.read<SavingsBloc>().add(LoadSavingsGoals());
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

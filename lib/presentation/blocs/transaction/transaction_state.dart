@@ -1,6 +1,6 @@
 part of 'transaction_bloc.dart';
 
-enum TransactionStatus { initial, loading, success, failure }
+enum TransactionStatus { initial, loading, success, added, failure }
 
 class TransactionState extends Equatable {
   final TransactionStatus status;

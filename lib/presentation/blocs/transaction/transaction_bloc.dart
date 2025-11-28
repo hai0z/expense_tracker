@@ -162,6 +162,9 @@ class TransactionBloc extends Bloc<TransactionEvent, TransactionState> {
         await _budgetRepository.recalculateAllBudgets();
       }
 
+      // Emit trạng thái added để các bloc khác có thể react
+      emit(state.copyWith(status: TransactionStatus.added));
+
       add(LoadTransactions(startDate: state.startDate, endDate: state.endDate));
     } catch (e) {
       emit(
