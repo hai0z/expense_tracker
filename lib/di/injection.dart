@@ -1,0 +1,57 @@
+import 'package:get_it/get_it.dart';
+import '../data/datasources/realm_database.dart';
+import '../data/repositories/budget_repository_impl.dart';
+import '../data/repositories/category_repository_impl.dart';
+import '../data/repositories/transaction_repository_impl.dart';
+import '../data/repositories/wallet_repository_impl.dart';
+import '../domain/repositories/budget_repository.dart';
+import '../domain/repositories/category_repository.dart';
+import '../domain/repositories/transaction_repository.dart';
+import '../domain/repositories/wallet_repository.dart';
+import '../presentation/blocs/budget/budget_bloc.dart';
+import '../presentation/blocs/category/category_bloc.dart';
+import '../presentation/blocs/theme/theme_bloc.dart';
+import '../presentation/blocs/transaction/transaction_bloc.dart';
+import '../presentation/blocs/wallet/wallet_bloc.dart';
+
+final getIt = GetIt.instance;
+
+Future<void> configureDependencies() async {
+  // Database
+  final database = RealmDatabase.instance;
+  await database.initialize();
+  getIt.registerSingleton<RealmDatabase>(database);
+
+  // Repositories
+  getIt.registerLazySingleton<TransactionRepository>(
+    () => TransactionRepositoryImpl(getIt<RealmDatabase>()),
+  );
+  getIt.registerLazySingleton<CategoryRepository>(
+    () => CategoryRepositoryImpl(getIt<RealmDatabase>()),
+  );
+  getIt.registerLazySingleton<WalletRepository>(
+    () => WalletRepositoryImpl(getIt<RealmDatabase>()),
+  );
+  getIt.registerLazySingleton<BudgetRepository>(
+    () => BudgetRepositoryImpl(getIt<RealmDatabase>()),
+  );
+
+  // BLoCs
+  getIt.registerFactory<TransactionBloc>(
+    () => TransactionBloc(
+      transactionRepository: getIt<TransactionRepository>(),
+      walletRepository: getIt<WalletRepository>(),
+      budgetRepository: getIt<BudgetRepository>(),
+    ),
+  );
+  getIt.registerFactory<CategoryBloc>(
+    () => CategoryBloc(categoryRepository: getIt<CategoryRepository>()),
+  );
+  getIt.registerFactory<WalletBloc>(
+    () => WalletBloc(walletRepository: getIt<WalletRepository>()),
+  );
+  getIt.registerFactory<BudgetBloc>(
+    () => BudgetBloc(budgetRepository: getIt<BudgetRepository>()),
+  );
+  getIt.registerFactory<ThemeBloc>(() => ThemeBloc());
+}

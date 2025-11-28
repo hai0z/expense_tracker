@@ -1,0 +1,63 @@
+name: expense_tracker
+description: "Personal Expense Tracker App with Clean Architecture"
+publish_to: "none"
+version: 1.0.0
+
+environment:
+  sdk: ^3.9.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management
+  flutter_bloc: ^8.1.6
+  equatable: ^2.0.5
+
+  # Database - MongoDB Realm
+  realm: ^20.0.0
+
+  # Dependency Injection
+  get_it: ^8.0.3
+
+  # UI Components
+  fl_chart: ^0.69.2
+  shimmer: ^3.0.0
+  flutter_slidable: ^3.1.2
+
+  # Date & Time
+  intl: ^0.20.2
+
+  # Utils
+  uuid: ^4.5.1
+  collection: ^1.19.1
+
+  # Icons
+  cupertino_icons: ^1.0.8
+
+  # Animations
+  flutter_animate: ^4.5.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  build_runner: ^2.4.14
+  flutter_launcher_icons: ^0.14.2
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/app_icon.png"
+  adaptive_icon_background: "#4CAF50"
+  adaptive_icon_foreground: "assets/icons/app_icon.png"
+  min_sdk_android: 21
+  remove_alpha_ios: true
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/icons/
+    - assets/images/
+    - assets/animations/
