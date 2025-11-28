@@ -23,7 +23,7 @@ class RealmDatabase {
       CategoryModel.schema,
       WalletModel.schema,
       BudgetModel.schema,
-    ], schemaVersion: 1);
+    ], schemaVersion: 2);
     _realm = Realm(config);
   }
 

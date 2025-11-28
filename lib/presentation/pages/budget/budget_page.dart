@@ -286,10 +286,15 @@ class _BudgetPageState extends State<BudgetPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text(AppStrings.budgets)),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _showAddBudgetDialog,
-        child: const Icon(Icons.add_rounded),
+      appBar: AppBar(
+        title: const Text(AppStrings.budgets),
+        actions: [
+          IconButton(
+            onPressed: _showAddBudgetDialog,
+            icon: const Icon(Icons.add_rounded),
+            tooltip: 'Tạo ngân sách',
+          ),
+        ],
       ),
       body: BlocBuilder<BudgetBloc, BudgetState>(
         builder: (context, budgetState) {
