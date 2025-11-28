@@ -67,7 +67,12 @@ Future<void> configureDependencies() async {
   );
   getIt.registerFactory<ThemeBloc>(() => ThemeBloc());
   getIt.registerFactory<RecurringBloc>(
-    () => RecurringBloc(repository: getIt<RecurringTransactionRepository>()),
+    () => RecurringBloc(
+      repository: getIt<RecurringTransactionRepository>(),
+      transactionRepository: getIt<TransactionRepository>(),
+      walletRepository: getIt<WalletRepository>(),
+      budgetRepository: getIt<BudgetRepository>(),
+    ),
   );
   getIt.registerFactory<SavingsBloc>(
     () => SavingsBloc(repository: getIt<SavingsGoalRepository>()),

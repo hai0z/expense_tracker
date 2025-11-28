@@ -71,7 +71,10 @@ class ExpenseTrackerApp extends StatelessWidget {
       ],
       child: MultiBlocProvider(
         providers: [
-          BlocProvider(create: (_) => getIt<RecurringBloc>()),
+          BlocProvider(
+            create: (_) =>
+                getIt<RecurringBloc>()..add(AutoExecuteDueTransactions()),
+          ),
           BlocProvider(create: (_) => getIt<SavingsBloc>()),
         ],
         child: BlocBuilder<ThemeBloc, ThemeState>(

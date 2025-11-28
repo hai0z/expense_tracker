@@ -51,6 +51,21 @@ class AppIcons {
   static const IconData freelance = Icons.work_rounded;
   static const IconData rental = Icons.home_work_rounded;
   static const IconData refund = Icons.replay_rounded;
+  static const IconData selling = Icons.storefront_rounded;
+  static const IconData interest = Icons.savings_rounded;
+  static const IconData giftReceived = Icons.redeem_rounded;
+
+  // Categories - More Expense
+  static const IconData homeExpense = Icons.house_rounded;
+  static const IconData utilities = Icons.bolt_rounded;
+  static const IconData phone = Icons.phone_android_rounded;
+  static const IconData insurance = Icons.security_rounded;
+  static const IconData family = Icons.family_restroom_rounded;
+  static const IconData pet = Icons.pets_rounded;
+  static const IconData cafe = Icons.local_cafe_rounded;
+  static const IconData repair = Icons.build_rounded;
+  static const IconData charity = Icons.volunteer_activism_rounded;
+  static const IconData gift = Icons.card_giftcard_rounded;
 
   // Other
   static const IconData wallet = Icons.account_balance_wallet_rounded;
@@ -76,6 +91,7 @@ class AppIcons {
   static const IconData trendDown = Icons.trending_down_rounded;
 
   static const Map<String, IconData> categoryIcons = {
+    // Expense
     'food_drink': foodDrink,
     'shopping': shopping,
     'transport': transport,
@@ -91,12 +107,27 @@ class AppIcons {
     'pets': pets,
     'gifts': gifts,
     'subscriptions': subscriptions,
+    'home': homeExpense,
+    'utilities': utilities,
+    'phone': phone,
+    'insurance': insurance,
+    'family': family,
+    'pet': pet,
+    'cafe': cafe,
+    'repair': repair,
+    'charity': charity,
+    'gift': gift,
+    // Income
     'salary': salary,
     'bonus': bonus,
     'investment': investment,
     'freelance': freelance,
     'rental': rental,
     'refund': refund,
+    'selling': selling,
+    'interest': interest,
+    'gift_received': giftReceived,
+    // Other
     'other': other,
   };
 }
